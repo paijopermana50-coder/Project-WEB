@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengelolaan Uang Kas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group small {
+            color: #666;
+            display: block;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        td {
+            text-align: center;
+        }
+
+        tr:hover {
+            background: #f8f9ff;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-lunas {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-belum {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .riwayat-item {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .riwayat-item .date {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .riwayat-item .detail {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .alert-box {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .alert-icon {
+            font-size: 24px;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+        .info-box h4 {
+            margin-bottom: 10px;
+            color: #0284c7;
+        }
+
+        .info-box p {
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .login-box .logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .login-box h2 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .login-box p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .login-form .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-info {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f0f9ff;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #0284c7;
+            text-align: left;
+        }
+
+        .login-info strong {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="logo">💰</div>
+            <h2>Sistem Uang Kas</h2>
+            <p>Kelas XI RPL</p>
+            
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Masukkan username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Masukkan password" required>
+                </div>
+                <button type="submit" class="btn-login">🔐 Masuk</button>
+            </form>
+
+            <div class="login-info">
+                <strong>ℹ️ Info Login:</strong>
+                Username: <strong>admin</strong><br>
+                Password: <strong>12345</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+    <div class="container">
+        <div class="header">
+            <h1>💰 Sistem Pengelolaan Uang Kas</h1>
+            <p>Kelas XI RPL - Kelola kas dengan mudah dan terorganisir</p>
+            <button onclick="handleLogout()" style="position: absolute; top: 20px; right: 20px; padding: 8px 16px; background: rgba(255,255,255,0.2); border: 2px solid white; color: white; border-radius: 8px; cursor: pointer; font-weight: 600;">🚪 Logout</button>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+                <button class="tab" onclick="switchTab('siswa')">👥 Kelola Siswa</button>
+                <button class="tab" onclick="switchTab('pembayaran')">💳 Pembayaran</button>
+                <button class="tab" onclick="switchTab('pengeluaran')">💸 Pengeluaran</button>
+                <button class="tab" onclick="switchTab('riwayat')">📜 Riwayat</button>
+                <button class="tab" onclick="switchTab('laporan')">📧 Kirim Laporan</button>
+                <button class="tab" onclick="switchTab('pengaturan')">⚙️ Pengaturan</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div id="alertKas"></div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Siswa</h3>
+                        <div class="value" id="totalSiswa">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Pemasukan</h3>
+                        <div class="value" id="totalPemasukan">Rp 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Pengeluaran</h3>
+                        <div class="value" id="totalPengeluaran">Rp 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Saldo Kas</h3>
+                        <div class="value" id="saldoKas">Rp 0</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 15px;">📋 Status Pembayaran Bulan Ini</h3>
+                <table id="tableDashboard">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Siswa</th>
+                            <th>Status</th>
+                            <th>Tanggal Bayar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodyDashboard">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Kelola Siswa Tab -->
+            <div id="siswa" class="tab-content">
+                <h3 style="margin-bottom: 15px;">Tambah Siswa Baru</h3>
+                <div class="form-group">
+                    <label>Nama Siswa</label>
+                    <input type="text" id="namaSiswa" placeholder="Masukkan nama siswa">
+                </div>
+                <button class="btn btn-primary" onclick="tambahSiswa()">➕ Tambah Siswa</button>
+
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Daftar Siswa</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Siswa</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodySiswa">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pembayaran Tab -->
+            <div id="pembayaran" class="tab-content">
+                <h3 style="margin-bottom: 15px;">Input Pembayaran Kas</h3>
+                <div class="form-group">
+                    <label>Pilih Siswa</label>
+                    <select id="siswaSelect">
+                        <option value="">-- Pilih Siswa --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Pembayaran</label>
+                    <input type="number" id="jumlahBayar" placeholder="Masukkan jumlah" value="10000">
+                    <small id="minimalInfo">Minimal pembayaran: Rp 5.000</small>
+                </div>
+                <div class="form-group">
+                    <label>Keterangan</label>
+                    <input type="text" id="keteranganBayar" placeholder="Contoh: Kas Bulan November 2025">
+                </div>
+                <button class="btn btn-success" onclick="inputPembayaran()">✅ Catat Pembayaran</button>
+            </div>
+
+            <!-- Pengeluaran Tab -->
+            <div id="pengeluaran" class="tab-content">
+                <h3 style="margin-bottom: 15px;">Input Pengeluaran</h3>
+                <div class="form-group">
+                    <label>Keperluan</label>
+                    <input type="text" id="keperluanPengeluaran" placeholder="Contoh: Beli alat kebersihan">
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Pengeluaran</label>
+                    <input type="number" id="jumlahPengeluaran" placeholder="Masukkan jumlah">
+                </div>
+                <button class="btn btn-warning" onclick="inputPengeluaran()">💸 Catat Pengeluaran</button>
+
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Daftar Pengeluaran</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Keperluan</th>
+                            <th>Jumlah</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodyPengeluaran">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Riwayat Tab -->
+            <div id="riwayat" class="tab-content">
+                <h3 style="margin-bottom: 15px;">Riwayat Transaksi</h3>
+                <div id="listRiwayat"></div>
+            </div>
+
+            <!-- Kirim Laporan Tab -->
+            <div id="laporan" class="tab-content">
+                <h3 style="margin-bottom: 15px;">📧 Kirim Laporan Kas</h3>
+                
+                <div class="stats-grid" style="margin-bottom: 30px;">
+                    <div class="stat-card">
+                        <h3>Total Siswa</h3>
+                        <div class="value" id="laporanTotalSiswa">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Pemasukan</h3>
+                        <div class="value" id="laporanTotalPemasukan">Rp 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Pengeluaran</h3>
+                        <div class="value" id="laporanTotalPengeluaran">Rp 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Saldo Kas</h3>
+                        <div class="value" id="laporanSaldoKas">Rp 0</div>
+                    </div>
+                </div>
+
+                <div style="background: #f8f9ff; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 15px; color: #333;">📋 Ringkasan Laporan</h4>
+                    <div id="ringkasanLaporan" style="line-height: 1.8; color: #555;"></div>
+                </div>
+
+                <h4 style="margin-bottom: 15px;">Pilih Metode Pengiriman:</h4>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                    <button class="btn btn-success" onclick="kirimViaWhatsApp()">
+                        <span style="font-size: 20px;">📱</span><br>
+                        Kirim via WhatsApp
+                    </button>
+                    <button class="btn btn-primary" onclick="kirimViaEmail()">
+                        <span style="font-size: 20px;">📧</span><br>
+                        Kirim via Email
+                    </button>
+                    <button class="btn btn-warning" onclick="copyLaporan()">
+                        <span style="font-size: 20px;">📋</span><br>
+                        Copy Laporan
+                    </button>
+                    <button class="btn" onclick="downloadLaporan()" style="background: #8b5cf6; color: white;">
+                        <span style="font-size: 20px;">💾</span><br>
+                        Download TXT
+                    </button>
+                </div>
+
+                <div class="info-box">
+                    <h4>ℹ️ Cara Menggunakan</h4>
+                    <p>
+                        <strong>📱 WhatsApp:</strong> Akan membuka WhatsApp dengan laporan yang sudah diformat. Tinggal masukkan nomor penerima dan kirim!<br><br>
+                        <strong>📧 Email:</strong> Akan membuka aplikasi email dengan laporan di body email. Tinggal isi alamat email penerima.<br><br>
+                        <strong>📋 Copy:</strong> Menyalin laporan ke clipboard. Bisa langsung paste di chat atau dokumen.<br><br>
+                        <strong>💾 Download:</strong> Mengunduh laporan dalam format TXT yang bisa dibuka di notepad/text editor.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Pengaturan Tab -->
+            <div id="pengaturan" class="tab-content">
+                <h3 style="margin-bottom: 15px;">⚙️ Pengaturan Uang Kas</h3>
+                
+                <div class="form-group">
+                    <label>Nominal Uang Kas Per Siswa (Default)</label>
+                    <input type="number" id="nominalKas" placeholder="Masukkan nominal kas" value="10000">
+                    <small>Nominal ini akan menjadi default saat input pembayaran</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Minimal Uang Kas Yang Harus Dibayar</label>
+                    <input type="number" id="minimalBayarKas" placeholder="Masukkan minimal pembayaran" value="5000">
+                    <small>Siswa minimal harus membayar sejumlah ini. Pembayaran di bawah nominal ini akan ditolak.</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Target Minimal Saldo Kas</label>
+                    <input type="number" id="minimalKas" placeholder="Masukkan target minimal kas" value="0">
+                    <small>Sistem akan memberi peringatan jika saldo kas di bawah target minimal ini</small>
+                </div>
+                
+                <button class="btn btn-primary" onclick="simpanPengaturan()">💾 Simpan Pengaturan</button>
+                <button class="btn btn-danger" onclick="clearAllData()" style="margin-top: 10px;">🗑️ Hapus Semua Data</button>
+
+                <div class="info-box">
+                    <h4>ℹ️ Informasi</h4>
+                    <p>
+                        <strong>Nominal Kas Default:</strong> Akan otomatis terisi saat input pembayaran. Anda tetap bisa mengubahnya untuk kasus khusus.<br><br>
+                        <strong>Minimal Pembayaran:</strong> Gunakan ini untuk memastikan siswa tidak membayar terlalu sedikit. Misalnya jika kas Rp 10.000, set minimal Rp 5.000 agar siswa minimal bayar setengahnya.<br><br>
+                        <strong>Target Minimal Saldo:</strong> Gunakan ini untuk memastikan kas kelas tidak terlalu menipis. Misalnya set Rp 100.000 agar kas selalu tersedia untuk keperluan mendadak.<br><br>
+                        <strong>💾 Data Otomatis Tersimpan:</strong> Semua data (siswa, pembayaran, pengeluaran, pengaturan) akan otomatis tersimpan di browser Anda dan tidak akan hilang meskipun website ditutup.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        let dataSiswa = [];
+        let dataPembayaran = [];
+        let dataPengeluaran = [];
+        let nominalKasDefault = 10000;
+        let minimalSaldoKas = 0;
+        let minimalBayar = 5000;
+        let isLoggedIn = false;
+
+        // LocalStorage Functions
+        function saveToLocalStorage() {
+            const data = {
+                dataSiswa: dataSiswa,
+                dataPembayaran: dataPembayaran,
+                dataPengeluaran: dataPengeluaran,
+                nominalKasDefault: nominalKasDefault,
+                minimalSaldoKas: minimalSaldoKas,
+                minimalBayar: minimalBayar
+            };
+            localStorage.setItem('kasKelasData', JSON.stringify(data));
+        }
+
+        function loadFromLocalStorage() {
+            const savedData = localStorage.getItem('kasKelasData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                dataSiswa = data.dataSiswa || [];
+                dataPembayaran = data.dataPembayaran || [];
+                dataPengeluaran = data.dataPengeluaran || [];
+                nominalKasDefault = data.nominalKasDefault || 10000;
+                minimalSaldoKas = data.minimalSaldoKas || 0;
+                minimalBayar = data.minimalBayar || 5000;
+                
+                // Render semua data yang dimuat
+                renderSiswa();
+                renderPengeluaran();
+                updateDashboard();
+                
+                console.log('✅ Data berhasil dimuat dari penyimpanan');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ PERINGATAN!\n\nAnda akan menghapus SEMUA data:\n- Data siswa\n- Data pembayaran\n- Data pengeluaran\n- Pengaturan\n\nApakah Anda yakin?')) {
+                localStorage.removeItem('kasKelasData');
+                dataSiswa = [];
+                dataPembayaran = [];
+                dataPengeluaran = [];
+                nominalKasDefault = 10000;
+                minimalSaldoKas = 0;
+                minimalBayar = 5000;
+                
+                renderSiswa();
+                renderPengeluaran();
+                updateDashboard();
+                
+                alert('🗑️ Semua data berhasil dihapus!');
+            }
+        }
+
+        // Login Functions
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Validasi login (bisa diubah sesuai kebutuhan)
+            if (username === 'admin' && password === '12345') {
+                isLoggedIn = true;
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                
+                // Load data saat login berhasil
+                loadFromLocalStorage();
+                
+                alert('✅ Login berhasil! Selamat datang, ' + username);
+            } else {
+                alert('❌ Login gagal! Username atau password salah.');
+            }
+        }
+
+        function handleLogout() {
+            if (confirm('Yakin ingin logout?')) {
+                isLoggedIn = false;
+                document.getElementById('mainApp').classList.add('hidden');
+                document.getElementById('loginPage').classList.remove('hidden');
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                alert('👋 Anda telah logout.');
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'pembayaran') updateSiswaSelect();
+            if (tabName === 'riwayat') updateRiwayat();
+            if (tabName === 'pengaturan') loadPengaturan();
+            if (tabName === 'laporan') updateLaporan();
+        }
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID').format(angka);
+        }
+
+        function formatTanggal(date) {
+            return new Date(date).toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function tambahSiswa() {
+            const nama = document.getElementById('namaSiswa').value.trim();
+            if (!nama) {
+                alert('Nama siswa tidak boleh kosong!');
+                return;
+            }
+
+            dataSiswa.push({ id: Date.now(), nama: nama });
+            document.getElementById('namaSiswa').value = '';
+            renderSiswa();
+            updateDashboard();
+            saveToLocalStorage();
+            alert('Siswa berhasil ditambahkan!');
+        }
+
+        function hapusSiswa(id) {
+            if (confirm('Yakin ingin menghapus siswa ini?')) {
+                dataSiswa = dataSiswa.filter(s => s.id !== id);
+                dataPembayaran = dataPembayaran.filter(p => p.siswaId !== id);
+                renderSiswa();
+                updateDashboard();
+                saveToLocalStorage();
+            }
+        }
+
+        function renderSiswa() {
+            const tbody = document.getElementById('bodySiswa');
+            if (dataSiswa.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Belum ada data siswa</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = dataSiswa.map((siswa, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${siswa.nama}</td>
+                    <td>
+                        <button class="btn btn-danger btn-small" onclick="hapusSiswa(${siswa.id})">🗑️ Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateSiswaSelect() {
+            const select = document.getElementById('siswaSelect');
+            select.innerHTML = '<option value="">-- Pilih Siswa --</option>' +
+                dataSiswa.map(s => `<option value="${s.id}">${s.nama}</option>`).join('');
+            
+            document.getElementById('jumlahBayar').value = nominalKasDefault;
+            document.getElementById('minimalInfo').textContent = `Minimal pembayaran: Rp ${formatRupiah(minimalBayar)}`;
+        }
+
+        function inputPembayaran() {
+            const siswaId = parseInt(document.getElementById('siswaSelect').value);
+            const jumlah = parseInt(document.getElementById('jumlahBayar').value);
+            const keterangan = document.getElementById('keteranganBayar').value.trim();
+
+            if (!siswaId || !jumlah) {
+                alert('Mohon lengkapi semua data!');
+                return;
+            }
+
+            if (jumlah < minimalBayar) {
+                alert(`❌ Pembayaran ditolak!\n\nJumlah pembayaran: Rp ${formatRupiah(jumlah)}\nMinimal yang ditetapkan: Rp ${formatRupiah(minimalBayar)}\n\nSilakan bayar minimal Rp ${formatRupiah(minimalBayar)}.`);
+                return;
+            }
+
+            dataPembayaran.push({
+                id: Date.now(),
+                siswaId: siswaId,
+                jumlah: jumlah,
+                keterangan: keterangan,
+                tanggal: new Date()
+            });
+
+            document.getElementById('siswaSelect').value = '';
+            document.getElementById('jumlahBayar').value = nominalKasDefault;
+            document.getElementById('keteranganBayar').value = '';
+
+            updateDashboard();
+            saveToLocalStorage();
+            alert('✅ Pembayaran berhasil dicatat!');
+        }
+
+        function inputPengeluaran() {
+            const keperluan = document.getElementById('keperluanPengeluaran').value.trim();
+            const jumlah = parseInt(document.getElementById('jumlahPengeluaran').value);
+
+            if (!keperluan || !jumlah) {
+                alert('Mohon lengkapi semua data!');
+                return;
+            }
+
+            dataPengeluaran.push({
+                id: Date.now(),
+                keperluan: keperluan,
+                jumlah: jumlah,
+                tanggal: new Date()
+            });
+
+            document.getElementById('keperluanPengeluaran').value = '';
+            document.getElementById('jumlahPengeluaran').value = '';
+
+            renderPengeluaran();
+            updateDashboard();
+            saveToLocalStorage();
+            alert('Pengeluaran berhasil dicatat!');
+        }
+
+        function hapusPengeluaran(id) {
+            if (confirm('Yakin ingin menghapus pengeluaran ini?')) {
+                dataPengeluaran = dataPengeluaran.filter(p => p.id !== id);
+                renderPengeluaran();
+                updateDashboard();
+                saveToLocalStorage();
+            }
+        }
+
+        function renderPengeluaran() {
+            const tbody = document.getElementById('bodyPengeluaran');
+            if (dataPengeluaran.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Belum ada pengeluaran</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = dataPengeluaran.map((p, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${formatTanggal(p.tanggal)}</td>
+                    <td>${p.keperluan}</td>
+                    <td>Rp ${formatRupiah(p.jumlah)}</td>
+                    <td>
+                        <button class="btn btn-danger btn-small" onclick="hapusPengeluaran(${p.id})">🗑️ Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDashboard() {
+            const totalPemasukan = dataPembayaran.reduce((sum, p) => sum + p.jumlah, 0);
+            const totalPengeluaran = dataPengeluaran.reduce((sum, p) => sum + p.jumlah, 0);
+            const saldo = totalPemasukan - totalPengeluaran;
+
+            const alertContainer = document.getElementById('alertKas');
+            if (minimalSaldoKas > 0) {
+                if (saldo < minimalSaldoKas && saldo >= 0) {
+                    alertContainer.innerHTML = `
+                        <div class="alert-box alert-warning">
+                            <span class="alert-icon">⚠️</span>
+                            <div>
+                                <strong>Peringatan!</strong> Saldo kas (Rp ${formatRupiah(saldo)}) di bawah target minimal 
+                                (Rp ${formatRupiah(minimalSaldoKas)}). Pertimbangkan untuk menunda pengeluaran atau menambah iuran.
+                            </div>
+                        </div>
+                    `;
+                } else if (saldo < 0) {
+                    alertContainer.innerHTML = `
+                        <div class="alert-box alert-danger">
+                            <span class="alert-icon">🚨</span>
+                            <div>
+                                <strong>Bahaya!</strong> Saldo kas negatif (Rp ${formatRupiah(saldo)}). 
+                                Pengeluaran melebihi pemasukan! Segera lakukan penggalangan dana.
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    alertContainer.innerHTML = '';
+                }
+            } else {
+                if (saldo < 0) {
+                    alertContainer.innerHTML = `
+                        <div class="alert-box alert-danger">
+                            <span class="alert-icon">🚨</span>
+                            <div>
+                                <strong>Bahaya!</strong> Saldo kas negatif (Rp ${formatRupiah(saldo)}). 
+                                Pengeluaran melebihi pemasukan!
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    alertContainer.innerHTML = '';
+                }
+            }
+
+            document.getElementById('totalSiswa').textContent = dataSiswa.length;
+            document.getElementById('totalPemasukan').textContent = 'Rp ' + formatRupiah(totalPemasukan);
+            document.getElementById('totalPengeluaran').textContent = 'Rp ' + formatRupiah(totalPengeluaran);
+            document.getElementById('saldoKas').textContent = 'Rp ' + formatRupiah(saldo);
+
+            const tbody = document.getElementById('bodyDashboard');
+            if (dataSiswa.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Belum ada data siswa</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = dataSiswa.map((siswa, idx) => {
+                const pembayaran = dataPembayaran.find(p => p.siswaId === siswa.id);
+                const status = pembayaran ? 
+                    `<span class="status-badge status-lunas">✅ Lunas</span>` : 
+                    `<span class="status-badge status-belum">❌ Belum Bayar</span>`;
+                const tanggal = pembayaran ? formatTanggal(pembayaran.tanggal) : '-';
+
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${siswa.nama}</td>
+                        <td>${status}</td>
+                        <td>${tanggal}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateRiwayat() {
+            const container = document.getElementById('listRiwayat');
+            const allTransaksi = [
+                ...dataPembayaran.map(p => ({
+                    ...p,
+                    type: 'pemasukan',
+                    nama: dataSiswa.find(s => s.id === p.siswaId)?.nama
+                })),
+                ...dataPengeluaran.map(p => ({ ...p, type: 'pengeluaran' }))
+            ].sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            if (allTransaksi.length === 0) {
+                container.innerHTML = '<div class="empty-state">Belum ada riwayat transaksi</div>';
+                return;
+            }
+
+            container.innerHTML = allTransaksi.map(t => {
+                const detail = t.type === 'pemasukan' 
+                    ? `💰 ${t.nama} membayar kas Rp ${formatRupiah(t.jumlah)} ${t.keterangan ? '- ' + t.keterangan : ''}`
+                    : `💸 Pengeluaran: ${t.keperluan} - Rp ${formatRupiah(t.jumlah)}`;
+                
+                return `
+                    <div class="riwayat-item">
+                        <div class="date">${formatTanggal(t.tanggal)}</div>
+                        <div class="detail">${detail}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function simpanPengaturan() {
+            const nominal = parseInt(document.getElementById('nominalKas').value);
+            const minimal = parseInt(document.getElementById('minimalKas').value);
+            const minBayar = parseInt(document.getElementById('minimalBayarKas').value);
+            
+            if (!nominal || nominal <= 0) {
+                alert('Nominal kas harus lebih dari 0!');
+                return;
+            }
+
+            if (minimal < 0) {
+                alert('Target minimal kas tidak boleh negatif!');
+                return;
+            }
+
+            if (!minBayar || minBayar <= 0) {
+                alert('Minimal pembayaran harus lebih dari 0!');
+                return;
+            }
+
+            if (minBayar > nominal) {
+                alert('Minimal pembayaran tidak boleh lebih besar dari nominal kas default!');
+                return;
+            }
+
+            nominalKasDefault = nominal;
+            minimalSaldoKas = minimal;
+            minimalBayar = minBayar;
+            document.getElementById('jumlahBayar').value = nominal;
+            
+            updateDashboard();
+            saveToLocalStorage();
+            
+            alert(`✅ Pengaturan berhasil disimpan!\n\nNominal kas default: Rp ${formatRupiah(nominal)}\nMinimal pembayaran: Rp ${formatRupiah(minBayar)}\nTarget minimal saldo: Rp ${formatRupiah(minimal)}`);
+        }
+
+        function loadPengaturan() {
+            document.getElementById('nominalKas').value = nominalKasDefault;
+            document.getElementById('minimalKas').value = minimalSaldoKas;
+            document.getElementById('minimalBayarKas').value = minimalBayar;
+        }
+
+        // Fungsi toggle pembayaran via checkbox
+        function togglePembayaran(siswaId, isChecked) {
+            if (isChecked) {
+                // Tambah pembayaran otomatis
+                const existingPayment = dataPembayaran.find(p => p.siswaId === siswaId);
+                if (!existingPayment) {
+                    dataPembayaran.push({
+                        id: Date.now(),
+                        siswaId: siswaId,
+                        jumlah: nominalKasDefault,
+                        keterangan: 'Pembayaran via checklist',
+                        tanggal: new Date()
+                    });
+                    saveToLocalStorage();
+                    updateDashboard();
+                }
+            } else {
+                // Hapus pembayaran
+                if (confirm('Yakin ingin menandai siswa ini belum bayar?')) {
+                    dataPembayaran = dataPembayaran.filter(p => p.siswaId !== siswaId);
+                    saveToLocalStorage();
+                    updateDashboard();
+                } else {
+                    // Jika cancel, kembalikan checkbox ke checked
+                    document.getElementById(`check-${siswaId}`).checked = true;
+                }
+            }
+        }
+
+        // Fungsi Laporan
+        function generateLaporanText() {
+            const totalPemasukan = dataPembayaran.reduce((sum, p) => sum + p.jumlah, 0);
+            const totalPengeluaran = dataPengeluaran.reduce((sum, p) => sum + p.jumlah, 0);
+            const saldo = totalPemasukan - totalPengeluaran;
+            const tanggal = new Date().toLocaleDateString('id-ID', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            const siswaSudahBayar = dataPembayaran.length;
+            const siswaBelumBayar = dataSiswa.length - siswaSudahBayar;
+
+            let laporan = `━━━━━━━━━━━━━━━━━━━━━━━━
+📊 LAPORAN KAS KELAS XI RPL
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+📅 Tanggal: ${tanggal}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+📈 RINGKASAN KEUANGAN
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+💰 Total Pemasukan: Rp ${formatRupiah(totalPemasukan)}
+💸 Total Pengeluaran: Rp ${formatRupiah(totalPengeluaran)}
+💵 Saldo Kas: Rp ${formatRupiah(saldo)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+👥 STATUS PEMBAYARAN
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+Total Siswa: ${dataSiswa.length}
+✅ Sudah Bayar: ${siswaSudahBayar} siswa
+❌ Belum Bayar: ${siswaBelumBayar} siswa
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+📋 DETAIL PEMBAYARAN
+━━━━━━━━━━━━━━━━━━━━━━━━
+`;
+
+            if (dataPembayaran.length > 0) {
+                dataPembayaran.forEach((p, idx) => {
+                    const siswa = dataSiswa.find(s => s.id === p.siswaId);
+                    const tgl = new Date(p.tanggal).toLocaleDateString('id-ID');
+                    laporan += `\n${idx + 1}. ${siswa?.nama || 'Unknown'}
+   💰 Rp ${formatRupiah(p.jumlah)}
+   📅 ${tgl}
+   ${p.keterangan ? '📝 ' + p.keterangan : ''}`;
+                });
+            } else {
+                laporan += '\nBelum ada pembayaran';
+            }
+
+            laporan += `\n\n━━━━━━━━━━━━━━━━━━━━━━━━
+💸 DETAIL PENGELUARAN
+━━━━━━━━━━━━━━━━━━━━━━━━
+`;
+
+            if (dataPengeluaran.length > 0) {
+                dataPengeluaran.forEach((p, idx) => {
+                    const tgl = new Date(p.tanggal).toLocaleDateString('id-ID');
+                    laporan += `\n${idx + 1}. ${p.keperluan}
+   💸 Rp ${formatRupiah(p.jumlah)}
+   📅 ${tgl}`;
+                });
+            } else {
+                laporan += '\nBelum ada pengeluaran';
+            }
+
+            laporan += `\n\n━━━━━━━━━━━━━━━━━━━━━━━━
+Laporan dibuat oleh Sistem Kas Kelas XI RPL
+━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+            return laporan;
+        }
+
+        function updateLaporan() {
+            const totalPemasukan = dataPembayaran.reduce((sum, p) => sum + p.jumlah, 0);
+            const totalPengeluaran = dataPengeluaran.reduce((sum, p) => sum + p.jumlah, 0);
+            const saldo = totalPemasukan - totalPengeluaran;
+            const siswaSudahBayar = dataPembayaran.length;
+            const siswaBelumBayar = dataSiswa.length - siswaSudahBayar;
+
+            document.getElementById('laporanTotalSiswa').textContent = dataSiswa.length;
+            document.getElementById('laporanTotalPemasukan').textContent = 'Rp ' + formatRupiah(totalPemasukan);
+            document.getElementById('laporanTotalPengeluaran').textContent = 'Rp ' + formatRupiah(totalPengeluaran);
+            document.getElementById('laporanSaldoKas').textContent = 'Rp ' + formatRupiah(saldo);
+
+            const ringkasan = `
+                <strong>Total Siswa:</strong> ${dataSiswa.length} orang<br>
+                <strong>Sudah Bayar:</strong> ${siswaSudahBayar} siswa (${dataSiswa.length > 0 ? Math.round(siswaSudahBayar/dataSiswa.length*100) : 0}%)<br>
+                <strong>Belum Bayar:</strong> ${siswaBelumBayar} siswa<br><br>
+                <strong>Total Pemasukan:</strong> Rp ${formatRupiah(totalPemasukan)}<br>
+                <strong>Total Pengeluaran:</strong> Rp ${formatRupiah(totalPengeluaran)}<br>
+                <strong>Saldo Akhir:</strong> Rp ${formatRupiah(saldo)}
+            `;
+            document.getElementById('ringkasanLaporan').innerHTML = ringkasan;
+        }
+
+        function kirimViaWhatsApp() {
+            const laporan = generateLaporanText();
+            const encoded = encodeURIComponent(laporan);
+            const url = `https://wa.me/?text=${encoded}`;
+            window.open(url, '_blank');
+        }
+
+        function kirimViaEmail() {
+            const laporan = generateLaporanText();
+            const subject = encodeURIComponent('Laporan Kas Kelas XI RPL');
+            const body = encodeURIComponent(laporan);
+            const url = `mailto:?subject=${subject}&body=${body}`;
+            window.location.href = url;
+        }
+
+        function copyLaporan() {
+            const laporan = generateLaporanText();
+            navigator.clipboard.writeText(laporan).then(() => {
+                alert('✅ Laporan berhasil dicopy ke clipboard!\n\nSekarang bisa langsung paste di chat atau dokumen.');
+            }).catch(() => {
+                alert('❌ Gagal copy laporan. Silakan coba lagi.');
+            });
+        }
+
+        function downloadLaporan() {
+            const laporan = generateLaporanText();
+            const tanggal = new Date().toISOString().split('T')[0];
+            const blob = new Blob([laporan], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Laporan_Kas_XI_RPL_${tanggal}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('✅ Laporan berhasil didownload!');
+        }
+
+        // Inisialisasi
+        renderSiswa();
+        renderPengeluaran();
+        updateDashboard();
+    </script>
+</body>
+</html>
